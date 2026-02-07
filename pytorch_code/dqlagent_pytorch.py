@@ -14,17 +14,20 @@ os.environ['PYTHONHASHSEED'] = '0'
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 class QNetwork(nn.Module):
+
     def __init__(self, state_dim, action_dim, hu=24):
         super(QNetwork, self).__init__()
         self.fc1 = nn.Linear(state_dim, hu)
         self.fc2 = nn.Linear(hu, hu)
         self.fc3 = nn.Linear(hu, action_dim)
+
     def forward(self, x):
         x = F.relu(self.fc1(x))
         x = F.relu(self.fc2(x))
         return self.fc3(x)
 
 class DQLAgent:
+
     def __init__(self, symbol, feature, n_features, env, hu=24, lr=0.001):
         self.epsilon = 1.0
         self.epsilon_decay = 0.9975

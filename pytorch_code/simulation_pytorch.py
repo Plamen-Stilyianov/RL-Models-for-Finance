@@ -13,11 +13,13 @@ rng = default_rng()
 
 class ActionSpace:
     n = 2
+
     def sample(self):
         return random.randint(0, 1)
 
 
 class Simulation:
+
     def __init__(self, symbol, feature, n_features,
                  start, end, periods,
                  min_accuracy=0.525, x0=100,

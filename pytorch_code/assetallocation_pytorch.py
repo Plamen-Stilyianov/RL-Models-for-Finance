@@ -29,16 +29,20 @@ class observation_space:
 
 
 class action_space:
+
     def __init__(self, n):
+
         self.n = n
     def seed(self, seed):
         random.seed(seed)
+
     def sample(self):
         rn = np.random.random(3)
         return rn / rn.sum()
 
 
 class Investing:
+
     def __init__(self, asset_one, asset_two, asset_three, steps=252, amount=1):
         self.asset_one = asset_one
         self.asset_two = asset_two
@@ -154,6 +158,7 @@ class Investing:
         
 
 class InvestingAgent(DQLAgent):
+
     def __init__(self, symbol, feature, n_features, env, hu=24, lr=0.001):
         super().__init__(symbol, feature, n_features, env, hu, lr)
         # Continuous action: override model to output scalar Q-value

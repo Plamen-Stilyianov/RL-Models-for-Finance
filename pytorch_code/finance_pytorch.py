@@ -9,12 +9,14 @@ import pandas as pd
 
 class ActionSpace:
     n = 2
+
     def sample(self):
         return random.randint(0, 1)
 
 
 class Finance:
     url = 'https://certificate.tpq.io/rl4finance.csv'
+
     def __init__(self, symbol, feature, min_accuracy=0.485, n_features=4):
         self.symbol = symbol
         self.feature = feature
