@@ -1,7 +1,15 @@
 #
 # Valuation of European call options
 # in Black-Scholes-Merton (1973) model
+# The BSM73 model assumes that there are two traded assets, a risky one and a risk-free one.
+# In BSM73, the GBM describes the stochastic evolution of the risky asset, such as a stock or
+# an equity index. The stochastic differential equation (SDE) for the GBM is as follows:
 #
+#                   dSt = μ*St*dt + σ*St*dZt
+#
+# The variables have the following meanings: St is the index level at time t , μ is the constant drift factor,
+# σ is the constant volatility (= standard deviation of returns) of S,
+# and Zt is a standard arithmetic Brownian motion (or Wiener process).
 
 from math import log, sqrt, exp
 from scipy import stats

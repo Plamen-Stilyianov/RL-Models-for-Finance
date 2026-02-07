@@ -1,5 +1,6 @@
 #
 # Monte Carlo Simulation Environment
+# The Python module simulation_keras.py provides the Simulation class from “Simulated Time Series Data”
 #
 
 import math

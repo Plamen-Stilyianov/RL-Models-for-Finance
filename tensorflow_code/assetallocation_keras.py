@@ -11,7 +11,6 @@ import pandas as pd
 from scipy import stats
 from pylab import plt, mpl
 from scipy.optimize import minimize
-
 from dqlagent_keras import *
 
 plt.style.use('seaborn-v0_8')
@@ -59,8 +58,6 @@ class Investing:
         self.episode = 0
 
     def _generate_data(self):
-        # if self.retrieved:
-        #    pass
         if os.path.exists("../datasets/finance_data_2014.csv"):
             self.raw = pd.read_csv("../datasets/finance_data_2014.csv")
         else:
@@ -179,13 +176,13 @@ class InvestingAgent(DQLAgent):
             self.action = minimize(lambda x: -f_obj(x),
                                    3 * [1 / 3],
                                    bounds=bnds,
-                                   constraints=cons,
-                                   options={'eps': 1e-4, },
-                                   method='SLSQP'
+                                   method='SLSQP',
+                                   constraints=cons[0],
+                                   options={'eps': 1e-4, }
                                   )['x']
         except:
-            print(state)
-            #action = self.env.action_space.sample()
+            print(f'state: {state}')
+            self.action = self.env.action_space.sample()
         return self.action
         
     def act(self, state):
@@ -207,12 +204,13 @@ class InvestingAgent(DQLAgent):
         if self.epsilon > self.epsilon_min:
             self.epsilon *= self.epsilon_decay
 
-    def test(self, episodes, verbose=True):
+    def test(self, episodes, verbose=True, **kwargs):
+        len_data = len(self.env.data) - 200
         for e in range(1, episodes + 1):
             state, _ = self.env.reset()
             state = self._reshape(state)
             treward = 0
-            for _ in range(1, len(self.env.data) + 1):
+            for _ in range(1, len_data + 1):
                 action = self.opt_action(state)
                 state, reward, done, trunc, _ = self.env.step(action)
                 state = self._reshape(state)

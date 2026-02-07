@@ -1,5 +1,8 @@
 #
 # Deep Q-Learning Agent
+# The Python module dqlagent_keras.py provides the DQLAgent class from notebook 3. The version
+# presented here implements several adjustments and generalizations to allow, among other things,
+# for multiple features instead of just one. Other changes are minor and generally technical in nature:
 #
 
 import os
@@ -12,6 +15,7 @@ from numpy.random import default_rng
 from collections import deque
 from keras.layers import Dense, Flatten
 from keras.models import Sequential
+from pprint import pprint
 
 warnings.simplefilter('ignore')
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
@@ -41,11 +45,11 @@ class DQLAgent:
         self.episodes = 0
         self._create_model(hu, lr)
         
-    def _create_model(self, hu, lr):
+    def _create_model(self, hu, lr, activation='linear'):       # hu (Hidden Units): Refers to the number of neurons or nodes
         self.model = Sequential()
         self.model.add(Dense(hu, activation='relu', input_dim=self.n_features))
         self.model.add(Dense(hu, activation='relu'))
-        self.model.add(Dense(2, activation='linear'))
+        self.model.add(Dense(2, activation=activation))
         self.model.compile(loss='mse', optimizer=opt(learning_rate=lr))
         
     def _reshape(self, state):
@@ -69,6 +73,7 @@ class DQLAgent:
             self.epsilon *= self.epsilon_decay
             
     def learn(self, episodes):
+        templ = ''
         for e in range(1, episodes + 1):
             self.episodes += 1
             state, _ = self.env.reset()
@@ -85,13 +90,12 @@ class DQLAgent:
                 if done:
                     self.trewards.append(treward)
                     self.max_treward = max(self.max_treward, treward)
-                    templ = f'episode={self.episodes:4d} | '
-                    templ += f'treward={treward:7.3f}'
-                    templ += f' | max={self.max_treward:7.3f}'
-                    print(templ, end='\r')
+                    templ = f'episode={self.episodes:4d} | treward={treward:7.3f} | max={self.max_treward:7.3f}'
+                    print(f"{templ} ", end='\r')
                     break
             if len(self.memory) > self.batch_size:
                 self.replay()
+        print(f"{templ} ", end='\r')
         print()
         
     def test(self, episodes, min_accuracy=0.0, min_performance=0.0, verbose=True, full=True):
@@ -112,8 +116,7 @@ class DQLAgent:
                 state, reward, done, trunc, _ = self.env.step(action)
                 state = self._reshape(state)
                 if done:
-                    templ = f'total reward={f:4d} | '
-                    templ += f'accuracy={self.env.accuracy:.3f}'
+                    templ = f'total reward={f:4d} | accuracy={self.env.accuracy:.3f}'
                     if hasattr(self.env, 'min_performance'):
                         self.performances.append(self.env.performance)
                         templ += f' | performance={self.env.performance:.3f}'

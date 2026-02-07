@@ -1,5 +1,6 @@
 #
 # Finance Environment with Historical Data
+# The Python module finance_keras.py provides the Finance class
 #
 import os
 import random
